@@ -14,7 +14,7 @@ const entradas = [
     detalle: "La app del celular: salidas del día y revisión de la hoja de cada depa.",
     icono: Smartphone,
   },
-  { titulo: "Propietarios", detalle: "Estado de cuenta y cómo van sus departamentos.", icono: UserRound },
+  { href: "/propietario", titulo: "Propietarios", detalle: "Estado de cuenta y cómo van sus departamentos.", icono: UserRound },
   { titulo: "Web pública", detalle: "Catálogo por zona y reservas para huéspedes.", icono: Globe },
 ];
 

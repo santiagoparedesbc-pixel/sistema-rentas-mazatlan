@@ -54,6 +54,85 @@ export function totalArticulos(depa: Departamento) {
 export function describirModelo(p: Propietario) {
   const m = p.modelo;
   if (m.tipo === "porcentaje") return `${m.porcentaje}% de comisión`;
-  if (m.tipo === "cuota_fija") return `Cuota fija de $${m.montoMensual.toLocaleString("es-MX")} al mes`;
+  if (m.tipo === "cuota_fija") return `Cuota fija de $${m.montoMensual.toLocaleString("es-MX")} por depa al mes`;
   return `Renta garantizada de $${m.montoNoche.toLocaleString("es-MX")} por noche`;
+}
+
+export interface LineaDepa {
+  depa: Departamento;
+  noches: number;
+  nochesDisponibles: number;
+  ingresosRenta: number;
+  cargos: number;
+  gastos: number;
+  comision: number;
+  propietario: number;
+}
+
+export interface Liquidacion {
+  mes: string;
+  lineas: LineaDepa[];
+  ingresosRenta: number;
+  cargos: number;
+  gastos: number;
+  comision: number;
+  propietario: number;
+  movimientos: Datos["movimientos"];
+}
+
+const diasDelMes = (mes: string) => {
+  const [a, m] = mes.split("-").map(Number);
+  return new Date(a, m, 0).getDate();
+};
+
+/** Noches ocupadas de un depa dentro de un mes (yyyy-MM). */
+export function nochesEnMes(reservas: Datos["reservas"], depaId: string, mes: string) {
+  const dias = Array.from({ length: diasDelMes(mes) }, (_, i) => `${mes}-${String(i + 1).padStart(2, "0")}`);
+  const propias = reservas.filter((r) => r.departamentoId === depaId && r.estado !== "cancelada");
+  return dias.filter((d) => propias.some((r) => r.entrada <= d && d < r.salida)).length;
+}
+
+/**
+ * Estado de cuenta del propietario para un mes.
+ * - porcentaje: la administradora cobra un % del ingreso por renta; gastos a cargo del propietario.
+ * - cuota_fija: la administradora cobra un monto fijo al mes por depa; gastos a cargo del propietario.
+ * - renta_garantizada: el propietario recibe un monto fijo por noche ocupada; la administradora absorbe gastos y se queda la diferencia.
+ */
+export function liquidacion(datos: Datos, propietarioId: string, mes: string): Liquidacion {
+  const prop = datos.propietarios.find((p) => p.id === propietarioId)!;
+  const depas = datos.departamentos.filter((d) => d.propietarioId === propietarioId);
+  const ids = new Set(depas.map((d) => d.id));
+  const movimientos = datos.movimientos.filter((m) => ids.has(m.departamentoId) && m.fecha.startsWith(mes)).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+  const lineas = depas.map((depa) => {
+    const movs = movimientos.filter((m) => m.departamentoId === depa.id);
+    const ingresosRenta = movs.filter((m) => m.categoria === "renta").reduce((n, m) => n + m.monto, 0);
+    const cargos = movs.filter((m) => m.categoria === "cargo_huesped").reduce((n, m) => n + m.monto, 0);
+    const gastos = movs.filter((m) => m.tipo === "gasto").reduce((n, m) => n + m.monto, 0);
+    const noches = nochesEnMes(datos.reservas, depa.id, mes);
+    const m = prop.modelo;
+    let comision: number;
+    let propietario: number;
+    if (m.tipo === "porcentaje") {
+      comision = Math.round((ingresosRenta * m.porcentaje) / 100);
+      propietario = ingresosRenta + cargos - comision - gastos;
+    } else if (m.tipo === "cuota_fija") {
+      comision = m.montoMensual;
+      propietario = ingresosRenta + cargos - comision - gastos;
+    } else {
+      propietario = noches * m.montoNoche;
+      comision = ingresosRenta + cargos - gastos - propietario;
+    }
+    return { depa, noches, nochesDisponibles: diasDelMes(mes), ingresosRenta, cargos, gastos, comision, propietario };
+  });
+  const suma = (k: keyof Omit<LineaDepa, "depa">) => lineas.reduce((n, l) => n + (l[k] as number), 0);
+  return {
+    mes,
+    lineas,
+    ingresosRenta: suma("ingresosRenta"),
+    cargos: suma("cargos"),
+    gastos: suma("gastos"),
+    comision: suma("comision"),
+    propietario: suma("propietario"),
+    movimientos,
+  };
 }

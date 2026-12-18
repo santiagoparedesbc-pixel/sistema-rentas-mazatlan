@@ -17,12 +17,15 @@ export function Marea({
   zonas,
   desde = -10,
   dias = 35,
+  compacta = false,
 }: {
   departamentos: Departamento[];
   reservas: Reserva[];
   zonas: Zona[];
   desde?: number;
   dias?: number;
+  /** Sin nombres ni zona: para un solo depa en espacios angostos. */
+  compacta?: boolean;
 }) {
   const hoy = new Date();
   const fechas = useMemo(() => Array.from({ length: dias }, (_, i) => isoDia(addDays(hoy, desde + i))), [dias, desde]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -39,19 +42,20 @@ export function Marea({
     return mapa;
   }, [reservas, fechas]);
 
+  const columnas = compacta ? "1fr" : "180px 1fr 44px";
   const porZona = zonas
     .map((z) => ({ zona: z, depas: departamentos.filter((d) => d.zonaId === z.id) }))
     .filter((g) => g.depas.length);
 
   return (
-    <div className="overflow-x-auto">
-      <div className="min-w-[760px]">
-        <div className="grid items-end gap-x-3 pb-2" style={{ gridTemplateColumns: "180px 1fr 44px" }}>
-          <span />
+    <div className={compacta ? "" : "overflow-x-auto"}>
+      <div className={compacta ? "" : "min-w-[760px]"}>
+        <div className="grid items-end gap-x-3 pb-2" style={{ gridTemplateColumns: columnas }}>
+          {!compacta && <span />}
           <div className="grid" style={{ gridTemplateColumns: `repeat(${dias}, minmax(0, 1fr))` }}>
             {fechas.map((f, i) => {
               const d = addDays(hoy, desde + i);
-              const esLunes = d.getDay() === 1;
+              const esLunes = compacta ? i === dias - 1 : d.getDay() === 1;
               return (
                 <span key={f} className={`overflow-visible whitespace-nowrap text-center text-[10px] cifras ${f === hoyIso ? "font-semibold text-ink" : "text-ink-3"}`}>
                   {f === hoyIso ? "Hoy" : esLunes || i === 0 ? format(d, "d MMM", { locale: es }) : ""}
@@ -59,12 +63,12 @@ export function Marea({
               );
             })}
           </div>
-          <span className="text-right text-[10px] text-ink-3">Ocup.</span>
+          {!compacta && <span className="text-right text-[10px] text-ink-3">Ocup.</span>}
         </div>
 
         {porZona.map(({ zona, depas }) => (
           <div key={zona.id} className="py-2">
-            <p className="pb-1.5 text-xs font-semibold" style={{ color: zona.color }}>
+            <p className={`pb-1.5 text-xs font-semibold ${compacta ? "hidden" : ""}`} style={{ color: zona.color }}>
               {zona.nombre}
             </p>
             <div className="space-y-[3px]">
@@ -73,10 +77,10 @@ export function Marea({
                 const futuras = fechas.filter((f) => f >= hoyIso);
                 const pct = Math.round((futuras.filter((f) => set.has(f)).length / futuras.length) * 100);
                 return (
-                  <div key={d.id} className="grid items-center gap-x-3" style={{ gridTemplateColumns: "180px 1fr 44px" }}>
-                    <Link href={`/departamentos/${d.id}`} className="truncate text-xs text-ink-2 hover:text-ink hover:underline underline-offset-2">
+                  <div key={d.id} className="grid items-center gap-x-3" style={{ gridTemplateColumns: columnas }}>
+                    {!compacta && <Link href={`/departamentos/${d.id}`} className="truncate text-xs text-ink-2 hover:text-ink hover:underline underline-offset-2">
                       {d.nombre}
-                    </Link>
+                    </Link>}
                     <div className="grid gap-[2px]" style={{ gridTemplateColumns: `repeat(${dias}, minmax(0, 1fr))` }}>
                       {fechas.map((f) => {
                         const lleno = set.has(f);
@@ -94,7 +98,7 @@ export function Marea({
                         );
                       })}
                     </div>
-                    <span className="text-right text-xs cifras text-ink-2">{pct}%</span>
+                    {!compacta && <span className="text-right text-xs cifras text-ink-2">{pct}%</span>}
                   </div>
                 );
               })}

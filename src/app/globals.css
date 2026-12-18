@@ -1,26 +1,126 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ground: #f5f8f7;
+  --surface: #ffffff;
+  --sunken: #edf2f1;
+  --rail: #0f3d3e;
+  --rail-2: #154a4b;
+  --rail-ink: #cfe5e1;
+  --rail-ink-strong: #ffffff;
+  --ink: #132426;
+  --ink-2: #47595b;
+  --ink-3: #6b7c7e;
+  --line: #d9e3e1;
+  --line-strong: #c3d1cf;
+  --accent: #0d6f68;
+  --accent-hover: #0a5c56;
+  --accent-soft: #e0f0ed;
+  --ok: #26734a;
+  --ok-soft: #e3f2e9;
+  --falta: #b45309;
+  --falta-soft: #fdf0e0;
+  --danado: #b42318;
+  --danado-soft: #fde8e6;
+  --sucio: #8a6d0b;
+  --sucio-soft: #f8f1d8;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-rail: var(--rail);
+  --color-rail-2: var(--rail-2);
+  --color-rail-ink: var(--rail-ink);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-falta: var(--falta);
+  --color-falta-soft: var(--falta-soft);
+  --color-danado: var(--danado);
+  --color-danado-soft: var(--danado-soft);
+  --color-sucio: var(--sucio);
+  --color-sucio-soft: var(--sucio-soft);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --ease-out: var(--ease-out);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--ground);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: #bfe3dd;
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.cifras {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Botones: respuesta inmediata al presionar. */
+.presionable {
+  transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.presionable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@keyframes entrar-abajo {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.aparecer {
+  animation: entrar-abajo 220ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presionable,
+  .aparecer {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Esqueleto de carga */
+.esqueleto {
+  background: linear-gradient(90deg, var(--sunken) 0%, #f6f9f8 50%, var(--sunken) 100%);
+  background-size: 200% 100%;
+  animation: brillo 1.2s linear infinite;
+  border-radius: 8px;
+}
+@keyframes brillo {
+  to {
+    background-position: -200% 0;
+  }
 }

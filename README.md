@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rentas Mazatlán · Sistema de administración (demo)
 
-## Getting Started
+Demo del sistema para una administradora de rentas turísticas en Mazatlán: departamentos por zona, hoja de inventario editable por depa, revisión de salida desde el celular comparada contra la entrada, tareas y seguimiento.
 
-First, run the development server:
+Todos los datos son de ejemplo y se guardan en el navegador (localStorage). El botón "Reiniciar datos de ejemplo" los regenera.
+
+## Correr en tu computadora
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `/panel`: el día de hoy para la oficina.
+- `/departamentos`: lista por zona y ficha de cada depa con su hoja de inventario.
+- `/inspecciones`: salidas revisadas y sus diferencias contra la entrada.
+- `/m`: la app de limpieza para el celular.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Estructura
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/lib/tipos.ts`: modelo de datos.
+- `src/lib/semilla.ts`: datos de ejemplo.
+- `src/lib/store.ts`: estado y acciones (se reemplazará por una base de datos real).
+- `PRODUCT.md` y `docs/direccion.md`: contexto de producto y dirección de diseño (skill impeccable).

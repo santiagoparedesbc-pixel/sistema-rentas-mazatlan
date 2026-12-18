@@ -10,7 +10,7 @@ import { indices } from "@/lib/consultas";
 import { temporada } from "@/lib/calculos";
 import { canalNombre, dinero, fechaCorta, isoDia, noches } from "@/lib/formato";
 import type { Reserva } from "@/lib/tipos";
-import { Boton, CargandoPagina, Encabezado, Etiqueta, Panel, ZonaChip } from "@/components/ui";
+import { Boton, CargandoPagina, Encabezado, Etiqueta, FiltroZonas, Panel, ZonaChip } from "@/components/ui";
 
 const DIAS = 21;
 
@@ -45,23 +45,11 @@ export default function Calendario() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap gap-2">
-        <button onClick={() => setZona(null)} className={`presionable h-8 rounded-full border px-3 text-xs font-medium ${!zona ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-ink-2"}`}>Todas las zonas</button>
-        {datos.zonas.map((z) => (
-          <button
-            key={z.id}
-            onClick={() => setZona(zona === z.id ? null : z.id)}
-            aria-pressed={zona === z.id}
-            className="presionable inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium"
-            style={zona === z.id ? { background: z.color, borderColor: z.color, color: "white" } : { borderColor: "var(--line-strong)", background: "var(--surface)", color: "var(--ink-2)" }}
-          >
-            <span className="size-1.5 rounded-full" style={{ background: zona === z.id ? "white" : z.color }} />
-            {z.nombre}
-          </button>
-        ))}
+      <div className="mb-4">
+        <FiltroZonas zonas={datos.zonas} valor={zona} onCambiar={setZona} />
       </div>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
         <Panel>
           <div className="overflow-x-auto">
             <div className="min-w-[820px]">
@@ -70,9 +58,9 @@ export default function Calendario() {
                 {fechas.map((f) => {
                   const t = temporada(f);
                   return (
-                    <div key={f} className={`border-l border-line py-1.5 text-center ${f === hoy ? "bg-accent-soft" : ""}`}>
+                    <div key={f} className={`border-l border-line py-2 text-center ${f === hoy ? "bg-accent-soft" : ""}`}>
                       <p className="text-[10px] uppercase text-ink-3">{format(parseISO(f), "EEEEEE", { locale: es })}</p>
-                      <p className={`text-sm cifras ${f === hoy ? "font-semibold text-accent" : ""}`}>{format(parseISO(f), "d")}</p>
+                      <p className={`text-sm cifras ${f === hoy ? "font-semibold text-marca" : ""}`}>{format(parseISO(f), "d")}</p>
                       <span className={`mx-auto mt-1 block h-1 w-5 rounded-full ${t === "festiva" ? "bg-falta" : t === "alta" ? "bg-sucio" : "bg-transparent"}`} title={t === "festiva" ? "Temporada festiva" : t === "alta" ? "Temporada alta" : undefined} />
                     </div>
                   );
@@ -100,7 +88,7 @@ export default function Calendario() {
                           <button
                             key={r.id}
                             onClick={() => setElegida(r)}
-                            className={`presionable z-[1] my-1.5 mx-[2px] truncate rounded-md px-2 text-left text-xs font-medium text-white ${activa ? "ring-2 ring-ink ring-offset-1" : ""}`}
+                            className={`presionable z-[1] my-2 mx-[2px] truncate rounded-md px-2 text-left text-xs font-medium text-white ${activa ? "ring-2 ring-ink ring-offset-1" : ""}`}
                             style={{ gridColumn: `${s + 1} / ${e + 1}`, gridRow: 1, background: z.color, opacity: r.salida <= hoy ? 0.55 : 1 }}
                             title={`${h.nombre} · ${fechaCorta(r.entrada)} – ${fechaCorta(r.salida)} · ${canalNombre[r.canal]}`}
                           >
@@ -126,17 +114,17 @@ export default function Calendario() {
               const otras = datos.reservas.filter((r) => r.huespedId === h.id).length;
               return (
                 <div className="aparecer">
-                  <div className="px-4 pt-4 pb-3">
+                  <div className="px-4 pt-4 pb-4">
                     <ZonaChip zona={ix.zona.get(d.zonaId)} />
                     <p className="mt-2 font-semibold">{d.nombre}</p>
                     <p className="text-sm text-ink-2 cifras">{fechaCorta(elegida.entrada)} – {fechaCorta(elegida.salida)} · {noches(elegida.entrada, elegida.salida)} noches</p>
                   </div>
                   <dl className="divide-y divide-line border-t border-line text-sm">
-                    <div className="px-4 py-2.5"><dt className="text-xs text-ink-3">Huésped</dt><dd className="font-medium">{h.nombre}</dd><dd className="text-ink-2">{h.ciudadOrigen} · {h.telefono}</dd>{otras > 1 && <dd className="mt-1"><Etiqueta tono="acento">Ha venido {otras} veces</Etiqueta></dd>}</div>
-                    <div className="flex justify-between px-4 py-2.5"><dt className="text-ink-2">Canal</dt><dd>{canalNombre[elegida.canal]}</dd></div>
-                    <div className="flex justify-between px-4 py-2.5"><dt className="text-ink-2">Personas</dt><dd className="cifras">{elegida.huespedes}</dd></div>
-                    <div className="flex justify-between px-4 py-2.5"><dt className="text-ink-2">Total</dt><dd className="cifras">{dinero(elegida.total)}</dd></div>
-                    <div className="flex justify-between px-4 py-2.5"><dt className="text-ink-2">Depósito</dt><dd className="cifras">{dinero(elegida.deposito)}</dd></div>
+                    <div className="px-4 py-2"><dt className="text-xs text-ink-3">Huésped</dt><dd className="font-medium">{h.nombre}</dd><dd className="text-ink-2">{h.ciudadOrigen} · {h.telefono}</dd>{otras > 1 && <dd className="mt-1"><Etiqueta tono="acento">Ha venido {otras} veces</Etiqueta></dd>}</div>
+                    <div className="flex justify-between px-4 py-2"><dt className="text-ink-2">Canal</dt><dd>{canalNombre[elegida.canal]}</dd></div>
+                    <div className="flex justify-between px-4 py-2"><dt className="text-ink-2">Personas</dt><dd className="cifras">{elegida.huespedes}</dd></div>
+                    <div className="flex justify-between px-4 py-2"><dt className="text-ink-2">Total</dt><dd className="cifras">{dinero(elegida.total)}</dd></div>
+                    <div className="flex justify-between px-4 py-2"><dt className="text-ink-2">Depósito</dt><dd className="cifras">{dinero(elegida.deposito)}</dd></div>
                   </dl>
                 </div>
               );
@@ -144,9 +132,9 @@ export default function Calendario() {
           )}
         </Panel>
       </div>
-      <p className="mt-3 flex items-center gap-4 text-xs text-ink-3">
-        <span className="inline-flex items-center gap-1.5"><span className="h-1 w-5 rounded-full bg-falta" /> Temporada festiva (tarifa más alta)</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-1 w-5 rounded-full bg-sucio" /> Temporada alta</span>
+      <p className="mt-4 flex items-center gap-4 text-xs text-ink-3">
+        <span className="inline-flex items-center gap-2"><span className="h-1 w-5 rounded-full bg-falta" /> Temporada festiva (tarifa más alta)</span>
+        <span className="inline-flex items-center gap-2"><span className="h-1 w-5 rounded-full bg-sucio" /> Temporada alta</span>
       </p>
     </div>
   );

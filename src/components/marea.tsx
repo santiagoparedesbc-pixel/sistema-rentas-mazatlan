@@ -50,7 +50,7 @@ export function Marea({
   return (
     <div className={compacta ? "" : "overflow-x-auto"}>
       <div className={compacta ? "" : "min-w-[760px]"}>
-        <div className="grid items-end gap-x-3 pb-2" style={{ gridTemplateColumns: columnas }}>
+        <div className="grid items-end gap-x-4 pb-2" style={{ gridTemplateColumns: columnas }}>
           {!compacta && <span />}
           <div className="grid" style={{ gridTemplateColumns: `repeat(${dias}, minmax(0, 1fr))` }}>
             {fechas.map((f, i) => {
@@ -68,7 +68,7 @@ export function Marea({
 
         {porZona.map(({ zona, depas }) => (
           <div key={zona.id} className="py-2">
-            <p className={`pb-1.5 text-xs font-semibold ${compacta ? "hidden" : ""}`} style={{ color: zona.color }}>
+            <p className={`pb-2 text-xs font-semibold ${compacta ? "hidden" : ""}`} style={{ color: zona.color }}>
               {zona.nombre}
             </p>
             <div className="space-y-[3px]">
@@ -77,7 +77,7 @@ export function Marea({
                 const futuras = fechas.filter((f) => f >= hoyIso);
                 const pct = Math.round((futuras.filter((f) => set.has(f)).length / futuras.length) * 100);
                 return (
-                  <div key={d.id} className="grid items-center gap-x-3" style={{ gridTemplateColumns: columnas }}>
+                  <div key={d.id} className="grid items-center gap-x-4" style={{ gridTemplateColumns: columnas }}>
                     {!compacta && <Link href={`/departamentos/${d.id}`} className="truncate text-xs text-ink-2 hover:text-ink hover:underline underline-offset-2">
                       {d.nombre}
                     </Link>}

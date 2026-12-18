@@ -1,48 +1,49 @@
 @import "tailwindcss";
 
+/*
+ * Rentas Mazatlán: la marca (verde Pacífico) vive solo en detalles: sello, foco, checks, indicador.
+ * Las acciones usan tinta casi negra. Todo el espaciado sale de la escala 4 · 8 · 16 · 24 · 32 · 48.
+ */
 :root {
-  --ground: #f5f8f7;
+  --ground: #f6f5f1;
   --surface: #ffffff;
-  --sunken: #edf2f1;
-  --rail: #0f3d3e;
-  --rail-2: #154a4b;
-  --rail-ink: #cfe5e1;
-  --rail-ink-strong: #ffffff;
-  --ink: #132426;
-  --ink-2: #47595b;
-  --ink-3: #6b7c7e;
-  --line: #d9e3e1;
-  --line-strong: #c3d1cf;
-  --accent: #0d6f68;
-  --accent-hover: #0a5c56;
-  --accent-soft: #e0f0ed;
-  --ok: #26734a;
-  --ok-soft: #e3f2e9;
-  --falta: #b45309;
-  --falta-soft: #fdf0e0;
+  --sunken: #efeee9;
+  --ink: #15181a;
+  --ink-hover: #2b3033;
+  --ink-2: #4e5457;
+  --ink-3: #6f7477;
+  --line: #e4e2dc;
+  --line-strong: #d0cdc5;
+  --marca: #0e6b66;
+  --marca-soft: #e2f0ee;
+  --ok: #1f7a4d;
+  --ok-soft: #e4f3ea;
+  --falta: #a84f06;
+  --falta-soft: #fcefdf;
   --danado: #b42318;
   --danado-soft: #fde8e6;
-  --sucio: #8a6d0b;
-  --sucio-soft: #f8f1d8;
+  --sucio: #7d630a;
+  --sucio-soft: #f7f0d6;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 @theme inline {
   --color-ground: var(--ground);
   --color-surface: var(--surface);
   --color-sunken: var(--sunken);
-  --color-rail: var(--rail);
-  --color-rail-2: var(--rail-2);
-  --color-rail-ink: var(--rail-ink);
   --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-soft: var(--accent-soft);
+  --color-marca: var(--marca);
+  --color-marca-soft: var(--marca-soft);
+  /* "accent" queda como alias de la marca para enlaces de texto pequeños. */
+  --color-accent: var(--marca);
+  --color-accent-soft: var(--marca-soft);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
   --color-falta: var(--falta);
@@ -60,6 +61,7 @@ html {
   background: var(--ground);
   color: var(--ink);
   -webkit-tap-highlight-color: transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 body {
@@ -68,53 +70,148 @@ body {
 }
 
 ::selection {
-  background: #bfe3dd;
+  background: #cfe6e3;
   color: var(--ink);
 }
 
+input,
+textarea,
+select {
+  caret-color: var(--marca);
+  accent-color: var(--marca);
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--marca);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
+}
+
+a {
+  text-underline-offset: 4px;
 }
 
 .cifras {
   font-variant-numeric: tabular-nums;
 }
 
-/* Botones: respuesta inmediata al presionar. */
+/* 1. Botón: se encoge al presionar y regresa con rebote. Transición, no keyframes: se puede interrumpir. */
 .presionable {
-  transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition:
+    transform 320ms var(--ease-spring),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
 }
 .presionable:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.96);
+  transition-duration: 90ms;
+  transition-timing-function: ease-out;
 }
 
+/* Entrada de página: hacia adelante entra desde la derecha; al volver, desde la izquierda. */
 @keyframes entrar-abajo {
   from {
     opacity: 0;
     transform: translateY(8px);
   }
-  to {
-    opacity: 1;
-    transform: none;
+}
+@keyframes entrar-derecha {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes entrar-izquierda {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
   }
 }
 .aparecer {
-  animation: entrar-abajo 220ms var(--ease-out) both;
+  animation: entrar-abajo 240ms var(--ease-out) both;
+}
+.adelante {
+  animation: entrar-derecha 280ms var(--ease-out) both;
+}
+.atras {
+  animation: entrar-izquierda 280ms var(--ease-out) both;
+}
+/* Escalonado corto para listas: solo los primeros elementos. */
+.escalon > * {
+  animation: entrar-abajo 260ms var(--ease-out) both;
+}
+.escalon > :nth-child(2) { animation-delay: 30ms; }
+.escalon > :nth-child(3) { animation-delay: 60ms; }
+.escalon > :nth-child(4) { animation-delay: 90ms; }
+.escalon > :nth-child(5) { animation-delay: 120ms; }
+.escalon > :nth-child(n + 6) { animation-delay: 150ms; }
+
+/* Expandir en su lugar: la fila crece desde donde está. */
+.expansor {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms var(--ease-out);
+}
+.expansor[data-abierto="true"] {
+  grid-template-rows: 1fr;
+}
+.expansor > * {
+  overflow: hidden;
+  min-height: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .presionable,
-  .aparecer {
-    transition: none;
-    animation: none;
+/* Cambio de icono: uno se va mientras el otro llega. */
+.morph {
+  display: grid;
+}
+.morph > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 260ms var(--ease-spring),
+    filter 200ms var(--ease-out);
+}
+.morph > [data-visible="false"] {
+  opacity: 0;
+  transform: scale(0.4) rotate(-45deg);
+  filter: blur(2px);
+}
+
+/* Imagen que llega difuminada y se enfoca. */
+@keyframes enfocar {
+  from {
+    filter: blur(12px);
+    opacity: 0.4;
   }
+}
+.enfocar {
+  animation: enfocar 600ms var(--ease-out) both;
+}
+
+/* Foco de luz bajo el mouse. */
+.foco-mouse {
+  position: relative;
+  isolation: isolate;
+}
+.foco-mouse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.28), transparent 70%);
+}
+.foco-mouse:hover::after {
+  opacity: 1;
 }
 
 /* Esqueleto de carga */
 .esqueleto {
-  background: linear-gradient(90deg, var(--sunken) 0%, #f6f9f8 50%, var(--sunken) 100%);
+  background: linear-gradient(90deg, var(--sunken) 0%, #f8f7f4 50%, var(--sunken) 100%);
   background-size: 200% 100%;
   animation: brillo 1.2s linear infinite;
   border-radius: 8px;
@@ -122,5 +219,15 @@ body {
 @keyframes brillo {
   to {
     background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
   }
 }

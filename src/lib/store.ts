@@ -106,3 +106,16 @@ export const useSesion = create<{ personaId: string; elegir: (id: string) => voi
     storage: createJSONStorage(() => localStorage),
   }),
 );
+
+/** Mensajes automáticos: cuáles están activos y el texto de cada uno (en la demo no se envía nada). */
+export const useMensajes = create<{ activos: Record<string, boolean>; textos: Record<string, string>; alternar: (id: string) => void; editar: (id: string, texto: string) => void }>()(
+  persist(
+    (set) => ({
+      activos: { confirmacion: true, dia_antes: true, hora_antes: true, gracias: true, resena: false, pago: false, bienvenida: true },
+      textos: {},
+      alternar: (id) => set((s) => ({ activos: { ...s.activos, [id]: !s.activos[id] } })),
+      editar: (id, texto) => set((s) => ({ textos: { ...s.textos, [id]: texto } })),
+    }),
+    { name: "rentas-demo-mensajes", storage: createJSONStorage(() => localStorage) },
+  ),
+);

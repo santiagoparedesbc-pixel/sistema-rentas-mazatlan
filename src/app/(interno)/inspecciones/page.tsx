@@ -6,7 +6,7 @@ import { useDatos, useListo } from "@/lib/store";
 import { indices } from "@/lib/consultas";
 import { diferencias, inspeccionEntrada } from "@/lib/calculos";
 import { fechaCorta, horaCorta } from "@/lib/formato";
-import { CargandoPagina, Encabezado, Etiqueta, Panel, Vacio, ZonaChip } from "@/components/ui";
+import { CargandoPagina, Encabezado, Etiqueta, Panel, Pestanas, Vacio, ZonaChip } from "@/components/ui";
 
 export default function Inspecciones() {
   const listo = useListo();
@@ -42,22 +42,13 @@ export default function Inspecciones() {
         titulo="Inspecciones de salida"
         detalle="Cada salida se compara automáticamente contra la revisión de entrada de la misma reserva."
       />
-      <div className="mb-4 inline-flex rounded-[10px] border border-line-strong bg-surface p-0.5" role="tablist">
-        {([
-          ["pendientes", "Por atender"],
-          ["diferencias", "Con diferencias"],
-          ["todas", "Todas"],
-        ] as const).map(([k, t]) => (
-          <button
-            key={k}
-            role="tab"
-            aria-selected={filtro === k}
-            onClick={() => setFiltro(k)}
-            className={`presionable h-8 rounded-[8px] px-3 text-sm ${filtro === k ? "bg-ink font-medium text-white" : "text-ink-2 hover:text-ink"}`}
-          >
-            {t} <span className="cifras opacity-70">{cuenta[k]}</span>
-          </button>
-        ))}
+      <div className="mb-4">
+        <Pestanas
+          etiqueta="Filtrar inspecciones"
+          valor={filtro}
+          onCambiar={setFiltro}
+          opciones={([["pendientes", "Por atender"], ["diferencias", "Con diferencias"], ["todas", "Todas"]] as const).map(([k, t]) => [k, <>{t} <span className="cifras opacity-60">{cuenta[k]}</span></>] as const)}
+        />
       </div>
 
       <Panel>
@@ -65,31 +56,31 @@ export default function Inspecciones() {
           <Vacio titulo="Nada por atender" detalle="Todas las diferencias de las últimas salidas ya tienen una tarea o un cargo." />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-sm">
+            <table className="w-full min-w-[820px] text-sm whitespace-nowrap">
               <thead>
                 <tr className="border-b border-line text-left text-xs text-ink-3">
-                  <th className="px-4 py-2.5 font-medium">Fecha</th>
-                  <th className="px-4 py-2.5 font-medium">Departamento</th>
-                  <th className="px-4 py-2.5 font-medium">Zona</th>
-                  <th className="px-4 py-2.5 font-medium">Revisó</th>
-                  <th className="px-4 py-2.5 font-medium">Resultado</th>
-                  <th className="px-4 py-2.5 font-medium">Seguimiento</th>
+                  <th className="px-4 py-2 font-medium">Fecha</th>
+                  <th className="px-4 py-2 font-medium">Departamento</th>
+                  <th className="px-4 py-2 font-medium">Zona</th>
+                  <th className="px-4 py-2 font-medium">Revisó</th>
+                  <th className="px-4 py-2 font-medium">Resultado</th>
+                  <th className="px-4 py-2 font-medium">Seguimiento</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody key={filtro} className="escalon divide-y divide-line">
                 {visibles.map(({ i, depa, difs, atendida }) => (
-                  <tr key={i.id} className="group relative hover:bg-ground">
-                    <td className="px-4 py-3 cifras text-ink-2">
+                  <tr key={i.id} className="group relative h-12 hover:bg-ground">
+                    <td className="px-4 py-4 cifras text-ink-2">
                       {fechaCorta(i.cerradaEn!.slice(0, 10))} <span className="text-ink-3">{horaCorta(i.cerradaEn!)}</span>
                     </td>
-                    <td className="px-4 py-3 font-medium">
+                    <td className="px-4 py-4 font-medium">
                       <Link href={`/inspecciones/${i.id}`} className="after:absolute after:inset-0 group-hover:underline underline-offset-2">
                         {depa.nombre}
                       </Link>
                     </td>
-                    <td className="px-4 py-3"><ZonaChip zona={ix.zona.get(depa.zonaId)} /></td>
-                    <td className="px-4 py-3 text-ink-2">{ix.persona.get(i.personalId)?.nombre}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-4"><ZonaChip zona={ix.zona.get(depa.zonaId)} /></td>
+                    <td className="px-4 py-4 text-ink-2">{ix.persona.get(i.personalId)?.nombre}</td>
+                    <td className="px-4 py-4">
                       {difs.length === 0 ? (
                         <Etiqueta tono="ok">Completo</Etiqueta>
                       ) : (
@@ -100,7 +91,7 @@ export default function Inspecciones() {
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-ink-2">{difs.length === 0 ? "—" : atendida ? "Atendida" : <span className="font-medium text-falta">Por atender</span>}</td>
+                    <td className="px-4 py-4 text-ink-2">{difs.length === 0 ? "—" : atendida ? "Atendida" : <span className="font-medium text-falta">Por atender</span>}</td>
                   </tr>
                 ))}
               </tbody>

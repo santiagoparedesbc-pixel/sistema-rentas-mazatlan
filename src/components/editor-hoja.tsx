@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Minus, Plus, Trash2, Copy } from "lucide-react";
-import type { AreaInventario, Departamento } from "@/lib/tipos";
-import { Boton } from "./ui";
+import type { AreaInventario, ArticuloInventario, Departamento } from "@/lib/tipos";
+import { Aviso, Boton } from "./ui";
 
 const nuevoId = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -21,6 +21,7 @@ export function EditorHoja({
 }) {
   const [hoja, setHoja] = useState<AreaInventario[]>(depa.hoja);
   const [guardado, setGuardado] = useState(false);
+  const [quitado, setQuitado] = useState<{ areaId: string; indice: number; articulo: ArticuloInventario } | null>(null);
   const sucio = JSON.stringify(hoja) !== JSON.stringify(depa.hoja);
 
   const cambiarArea = (areaId: string, f: (a: AreaInventario) => AreaInventario) => {
@@ -32,13 +33,13 @@ export function EditorHoja({
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <p className="text-sm text-ink-2 cifras">
           {hoja.length} áreas · {hoja.reduce((n, a) => n + a.articulos.length, 0)} artículos · {total} piezas en total
         </p>
         <div className="flex items-center gap-2">
           <label className="relative inline-flex">
-            <Copy className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" />
+            <Copy className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ink-3" />
             <select
               value=""
               onChange={(e) => {
@@ -48,7 +49,7 @@ export function EditorHoja({
                   setHoja(copiarConIds(otro.hoja));
                 }
               }}
-              className="h-9 appearance-none rounded-[10px] border border-line-strong bg-surface pr-3 pl-9 text-sm text-ink-2 hover:border-ink-3 focus:border-accent focus:outline-none"
+              className="h-10 appearance-none rounded-lg border border-line-strong bg-surface pr-4 pl-8 text-sm text-ink-2 hover:border-ink-3 focus:border-marca focus:outline-none"
               aria-label="Copiar la hoja de otro departamento"
             >
               <option value="">Copiar hoja de otro depa…</option>
@@ -75,11 +76,11 @@ export function EditorHoja({
       <div className="grid gap-4 xl:grid-cols-2">
         {hoja.map((area) => (
           <section key={area.id} className="rounded-xl border border-line bg-surface">
-            <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+            <div className="flex items-center gap-2 border-b border-line px-4 py-2">
               <input
                 value={area.nombre}
                 onChange={(e) => cambiarArea(area.id, (a) => ({ ...a, nombre: e.target.value }))}
-                className="h-8 min-w-0 flex-1 rounded-md bg-transparent px-1.5 text-sm font-semibold hover:bg-ground focus:bg-ground focus:outline-none"
+                className="h-8 min-w-0 flex-1 rounded-md bg-transparent px-2 text-sm font-semibold hover:bg-ground focus:bg-ground focus:outline-none"
                 aria-label="Nombre del área"
               />
               <span className="text-xs text-ink-3 cifras">{area.articulos.length}</span>
@@ -96,7 +97,7 @@ export function EditorHoja({
             </div>
             <ul className="divide-y divide-line">
               {area.articulos.map((art) => (
-                <li key={art.id} className="flex items-center gap-2 px-3 py-1.5">
+                <li key={art.id} className="aparecer flex items-center gap-2 px-2 py-1">
                   <input
                     value={art.nombre}
                     onChange={(e) =>
@@ -105,7 +106,7 @@ export function EditorHoja({
                         articulos: a.articulos.map((x) => (x.id === art.id ? { ...x, nombre: e.target.value } : x)),
                       }))
                     }
-                    className="h-8 min-w-0 flex-1 rounded-md bg-transparent px-1.5 text-sm hover:bg-ground focus:bg-ground focus:outline-none"
+                    className="h-8 min-w-0 flex-1 rounded-md bg-transparent px-2 text-sm hover:bg-ground focus:bg-ground focus:outline-none"
                     aria-label="Nombre del artículo"
                   />
                   <div className="flex items-center rounded-lg border border-line">
@@ -116,12 +117,12 @@ export function EditorHoja({
                           articulos: a.articulos.map((x) => (x.id === art.id ? { ...x, cantidad: Math.max(1, x.cantidad - 1) } : x)),
                         }))
                       }
-                      className="presionable grid size-7 place-items-center text-ink-2 hover:text-ink"
+                      className="presionable grid size-8 place-items-center text-ink-2 hover:text-ink"
                       aria-label={`Menos ${art.nombre}`}
                     >
                       <Minus className="size-3.5" />
                     </button>
-                    <span className="w-7 text-center text-sm font-medium cifras">{art.cantidad}</span>
+                    <span className="w-8 text-center text-sm font-medium cifras">{art.cantidad}</span>
                     <button
                       onClick={() =>
                         cambiarArea(area.id, (a) => ({
@@ -129,15 +130,18 @@ export function EditorHoja({
                           articulos: a.articulos.map((x) => (x.id === art.id ? { ...x, cantidad: x.cantidad + 1 } : x)),
                         }))
                       }
-                      className="presionable grid size-7 place-items-center text-ink-2 hover:text-ink"
+                      className="presionable grid size-8 place-items-center text-ink-2 hover:text-ink"
                       aria-label={`Más ${art.nombre}`}
                     >
                       <Plus className="size-3.5" />
                     </button>
                   </div>
                   <button
-                    onClick={() => cambiarArea(area.id, (a) => ({ ...a, articulos: a.articulos.filter((x) => x.id !== art.id) }))}
-                    className="presionable grid size-7 place-items-center rounded-md text-ink-3 hover:bg-danado-soft hover:text-danado"
+                    onClick={() => {
+                      setQuitado({ areaId: area.id, indice: area.articulos.indexOf(art), articulo: art });
+                      cambiarArea(area.id, (a) => ({ ...a, articulos: a.articulos.filter((x) => x.id !== art.id) }));
+                    }}
+                    className="presionable grid size-8 place-items-center rounded-md text-ink-3 hover:bg-danado-soft hover:text-danado"
                     aria-label={`Quitar ${art.nombre}`}
                   >
                     <Trash2 className="size-3.5" />
@@ -152,7 +156,7 @@ export function EditorHoja({
                   articulos: [...a.articulos, { id: nuevoId("a"), nombre: "", cantidad: 1 }],
                 }))
               }
-              className="flex w-full items-center gap-2 border-t border-line px-4 py-2.5 text-sm text-accent hover:bg-accent-soft/50"
+              className="flex w-full items-center gap-2 border-t border-line px-4 py-2 text-sm text-ink-2 hover:bg-ground hover:text-ink"
             >
               <Plus className="size-4" />
               Agregar artículo
@@ -162,7 +166,7 @@ export function EditorHoja({
       </div>
 
       {(sucio || guardado) && (
-        <div className="aparecer sticky bottom-4 z-10 mt-6 flex items-center justify-between gap-4 rounded-xl border border-line bg-surface px-4 py-3 shadow-[0_8px_24px_-8px_rgba(15,61,62,0.25)]">
+        <div className="aparecer sticky bottom-4 z-10 mt-6 flex items-center justify-between gap-4 rounded-xl border border-line bg-surface px-4 py-4 shadow-[0_8px_24px_-8px_rgb(21_24_26/0.25)]">
           <p className="text-sm text-ink-2">{guardado && !sucio ? "Hoja guardada. Las próximas inspecciones usarán esta versión." : "Tienes cambios sin guardar en la hoja."}</p>
           {sucio && (
             <div className="flex gap-2">
@@ -184,6 +188,19 @@ export function EditorHoja({
             </div>
           )}
         </div>
+      )}
+      {quitado && (
+        <Aviso
+          texto={`Quitaste “${quitado.articulo.nombre || "artículo sin nombre"}”`}
+          onCerrar={() => setQuitado(null)}
+          onDeshacer={() =>
+            cambiarArea(quitado.areaId, (a) => {
+              const articulos = [...a.articulos];
+              articulos.splice(quitado.indice, 0, quitado.articulo);
+              return { ...a, articulos };
+            })
+          }
+        />
       )}
     </div>
   );

@@ -28,25 +28,25 @@ export default function Propietarios() {
           <table className="w-full min-w-[880px] text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs text-ink-3">
-                <th className="px-4 py-2.5 font-medium">Propietario</th>
-                <th className="px-4 py-2.5 font-medium">Modelo</th>
-                <th className="px-4 py-2.5 text-right font-medium">Depas</th>
-                <th className="px-4 py-2.5 text-right font-medium">Rentas del mes</th>
-                <th className="px-4 py-2.5 text-right font-medium">Para la administradora</th>
-                <th className="px-4 py-2.5 text-right font-medium">Para el propietario</th>
-                <th className="px-4 py-2.5" />
+                <th className="px-4 py-2 font-medium">Propietario</th>
+                <th className="px-4 py-2 font-medium">Modelo</th>
+                <th className="px-4 py-2 text-right font-medium">Depas</th>
+                <th className="px-4 py-2 text-right font-medium">Rentas del mes</th>
+                <th className="px-4 py-2 text-right font-medium">Para la administradora</th>
+                <th className="px-4 py-2 text-right font-medium">Para el propietario</th>
+                <th className="px-4 py-2" />
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {filas.map(({ p, liq }) => (
                 <tr key={p.id} className="hover:bg-ground">
-                  <td className="px-4 py-3 font-medium">{p.nombre}</td>
-                  <td className="px-4 py-3 text-ink-2">{describirModelo(p)}</td>
-                  <td className="px-4 py-3 text-right cifras">{liq.lineas.length}</td>
-                  <td className="px-4 py-3 text-right cifras">{dinero(liq.ingresosRenta)}</td>
-                  <td className={`px-4 py-3 text-right cifras ${liq.comision < 0 ? "text-danado" : ""}`}>{dinero(liq.comision)}</td>
-                  <td className="px-4 py-3 text-right font-medium cifras">{dinero(liq.propietario)}</td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-4 font-medium">{p.nombre}</td>
+                  <td className="px-4 py-4 text-ink-2">{describirModelo(p)}</td>
+                  <td className="px-4 py-4 text-right cifras">{liq.lineas.length}</td>
+                  <td className="px-4 py-4 text-right cifras">{dinero(liq.ingresosRenta)}</td>
+                  <td className={`px-4 py-4 text-right cifras ${liq.comision < 0 ? "text-danado" : ""}`}>{dinero(liq.comision)}</td>
+                  <td className="px-4 py-4 text-right font-medium cifras">{dinero(liq.propietario)}</td>
+                  <td className="px-4 py-4 text-right">
                     <Link href={`/propietario/${p.id}`} className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
                       Ver su portal <ExternalLink className="size-3" />
                     </Link>
@@ -56,10 +56,10 @@ export default function Propietarios() {
             </tbody>
             <tfoot>
               <tr className="border-t border-line-strong font-medium">
-                <td className="px-4 py-3" colSpan={3}>Total del mes</td>
-                <td className="px-4 py-3 text-right cifras">{dinero(total("ingresosRenta"))}</td>
-                <td className="px-4 py-3 text-right cifras">{dinero(total("comision"))}</td>
-                <td className="px-4 py-3 text-right cifras">{dinero(total("propietario"))}</td>
+                <td className="px-4 py-4" colSpan={3}>Total del mes</td>
+                <td className="px-4 py-4 text-right cifras">{dinero(total("ingresosRenta"))}</td>
+                <td className="px-4 py-4 text-right cifras">{dinero(total("comision"))}</td>
+                <td className="px-4 py-4 text-right cifras">{dinero(total("propietario"))}</td>
                 <td />
               </tr>
             </tfoot>

@@ -33,7 +33,7 @@ export function DetalleInspeccion({ id }: { id: string }) {
   if (!listo) return <CargandoPagina />;
 
   const insp = datos.inspecciones.find((i) => i.id === id);
-  if (!insp) return <Vacio titulo="No encontramos esta inspección" detalle="Puede que se haya reiniciado la demo." accion={<Link href="/inspecciones" className="text-sm text-accent">Volver</Link>} />;
+  if (!insp) return <Vacio titulo="No encontramos esta inspección" detalle="Puede que se haya reiniciado la demo." accion={<Link href="/inspecciones" className="text-sm font-medium underline">Volver</Link>} />;
 
   const ix = indices(datos);
   const depa = ix.depa.get(insp.departamentoId)!;
@@ -83,8 +83,8 @@ export function DetalleInspeccion({ id }: { id: string }) {
   };
 
   return (
-    <div className="aparecer">
-      <Link href="/inspecciones" className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink">
+    <div className="adelante">
+      <Link href="/inspecciones" className="mb-4 inline-flex items-center gap-2 text-sm text-ink-2 hover:text-ink">
         <ArrowLeft className="size-4" />
         Inspecciones
       </Link>
@@ -95,7 +95,7 @@ export function DetalleInspeccion({ id }: { id: string }) {
             <ZonaChip zona={ix.zona.get(depa.zonaId)} />
             {difs.length === 0 ? <Etiqueta tono="ok">Sin diferencias</Etiqueta> : <Etiqueta tono="aviso">{difs.length} diferencia{difs.length > 1 ? "s" : ""}</Etiqueta>}
           </div>
-          <h1 className="text-2xl font-semibold tracking-[-0.02em]">
+          <h1 className="text-[28px] leading-8 font-semibold tracking-[-0.02em]">
             Salida de <Link href={`/departamentos/${depa.id}`} className="hover:underline underline-offset-4">{depa.nombre}</Link>
           </h1>
           <p className="mt-1 text-sm text-ink-2 first-letter:uppercase">
@@ -110,7 +110,7 @@ export function DetalleInspeccion({ id }: { id: string }) {
         </div>
       </header>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[1fr_360px]">
+      <div className="grid items-start gap-4 lg:grid-cols-[1fr_360px]">
         <Panel titulo="Entrada contra salida">
           {difs.length === 0 ? (
             <Vacio titulo="Todo coincide con la entrada" detalle="Cada artículo de la hoja estaba completo y en buen estado al salir el huésped." />
@@ -118,7 +118,7 @@ export function DetalleInspeccion({ id }: { id: string }) {
             <ul className="divide-y divide-line">
               {difs.map((d) => (
                 <li key={d.articuloId} className="grid gap-4 px-4 py-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-4">
                     {(d.foto || d.fotoEntrada) && <Foto src={d.fotoEntrada} alt={`${d.articulo} en la entrada`} />}
                     <div className="min-w-0">
                       <p className="text-xs text-ink-3">{d.area} · entrada</p>
@@ -127,7 +127,7 @@ export function DetalleInspeccion({ id }: { id: string }) {
                     </div>
                   </div>
                   <ArrowRight className="hidden size-4 text-ink-3 sm:block" />
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-4">
                     {(d.foto || d.fotoEntrada) && <Foto src={d.foto} alt={`${d.articulo} en la salida`} />}
                     <div className="min-w-0">
                       <p className="text-xs text-ink-3">Salida</p>
@@ -135,7 +135,7 @@ export function DetalleInspeccion({ id }: { id: string }) {
                         <EstadoChip estado={d.estado} />
                         <span className="text-sm cifras">{d.encontrados} de {d.esperados}</span>
                       </div>
-                      <p className="mt-0.5 truncate text-sm text-ink-2">{describir(d)}</p>
+                      <p className="mt-1 truncate text-sm text-ink-2">{describir(d)}</p>
                     </div>
                   </div>
                 </li>
@@ -144,14 +144,14 @@ export function DetalleInspeccion({ id }: { id: string }) {
           )}
         </Panel>
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           {difs.length > 0 && (
             <Panel titulo="Qué hacer">
               <div className="space-y-4 px-4 py-4">
                 <div className="grid grid-cols-2 gap-2">
                   <label className="text-xs text-ink-2">
                     Asignar a
-                    <select value={asignado} onChange={(e) => setAsignado(e.target.value)} className="mt-1 h-9 w-full rounded-[10px] border border-line-strong bg-surface px-2 text-sm text-ink focus:border-accent focus:outline-none">
+                    <select value={asignado} onChange={(e) => setAsignado(e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-line-strong bg-surface px-2 text-sm text-ink focus:border-marca focus:outline-none">
                       {mantenimiento.map((p) => (
                         <option key={p.id} value={p.id}>{p.nombre}</option>
                       ))}
@@ -159,7 +159,7 @@ export function DetalleInspeccion({ id }: { id: string }) {
                   </label>
                   <label className="text-xs text-ink-2">
                     Costo estimado
-                    <input inputMode="numeric" value={costo} onChange={(e) => setCosto(e.target.value.replace(/\D/g, ""))} placeholder="$0" className="mt-1 h-9 w-full rounded-[10px] border border-line-strong bg-surface px-2 text-sm cifras text-ink focus:border-accent focus:outline-none" />
+                    <input inputMode="numeric" value={costo} onChange={(e) => setCosto(e.target.value.replace(/\D/g, ""))} placeholder="$0" className="mt-1 h-10 w-full rounded-lg border border-line-strong bg-surface px-2 text-sm cifras text-ink focus:border-marca focus:outline-none" />
                   </label>
                 </div>
                 <div className="grid gap-2">
@@ -177,14 +177,14 @@ export function DetalleInspeccion({ id }: { id: string }) {
                 <div className="border-t border-line pt-4">
                   <label className="text-xs text-ink-2" htmlFor="cargo">Cargo al depósito del huésped</label>
                   <div className="mt-1 flex gap-2">
-                    <input id="cargo" inputMode="numeric" value={montoCargo} onChange={(e) => setMontoCargo(e.target.value.replace(/\D/g, ""))} placeholder={`Hasta ${dinero(reserva.deposito)}`} className="h-9 min-w-0 flex-1 rounded-[10px] border border-line-strong bg-surface px-2 text-sm cifras focus:border-accent focus:outline-none" />
+                    <input id="cargo" inputMode="numeric" value={montoCargo} onChange={(e) => setMontoCargo(e.target.value.replace(/\D/g, ""))} placeholder={`Hasta ${dinero(reserva.deposito)}`} className="h-10 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-2 text-sm cifras focus:border-marca focus:outline-none" />
                     <Boton onClick={cargar} disabled={!Number(montoCargo) || Number(montoCargo) > reserva.deposito}>
                       <Receipt className="size-4" /> Cargar
                     </Boton>
                   </div>
                 </div>
                 {aviso && (
-                  <p className="aparecer flex items-center gap-2 rounded-lg bg-ok-soft px-3 py-2 text-sm text-ok" role="status">
+                  <p className="aparecer flex items-center gap-2 rounded-lg bg-ok-soft px-4 py-2 text-sm text-ok" role="status">
                     <Check className="size-4" /> {aviso}
                   </p>
                 )}
@@ -198,16 +198,16 @@ export function DetalleInspeccion({ id }: { id: string }) {
             ) : (
               <ul className="divide-y divide-line text-sm">
                 {tareas.map((t) => (
-                  <li key={t.id} className="px-4 py-3">
+                  <li key={t.id} className="px-4 py-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium">{t.tipo === "reposicion" ? "Reposición" : "Mantenimiento"}</span>
                       <Etiqueta tono={t.estado === "hecha" ? "ok" : "aviso"}>{t.estado === "hecha" ? "Hecha" : t.estado === "en_proceso" ? "En proceso" : "Pendiente"}</Etiqueta>
                     </div>
-                    <p className="mt-0.5 text-ink-2">{ix.persona.get(t.asignadoA ?? "")?.nombre}{t.costo ? ` · ${dinero(t.costo)}` : ""}</p>
+                    <p className="mt-1 text-ink-2">{ix.persona.get(t.asignadoA ?? "")?.nombre}{t.costo ? ` · ${dinero(t.costo)}` : ""}</p>
                   </li>
                 ))}
                 {cargos.map((c) => (
-                  <li key={c.id} className="flex items-center justify-between px-4 py-3">
+                  <li key={c.id} className="flex items-center justify-between px-4 py-4">
                     <span className="font-medium">Cargo al depósito</span>
                     <span className="cifras">{dinero(c.monto)}</span>
                   </li>

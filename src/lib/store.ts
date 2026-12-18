@@ -15,6 +15,7 @@ interface Acciones {
   crearTarea: (tarea: Omit<Tarea, "id">) => void;
   actualizarTarea: (id: string, cambios: Partial<Tarea>) => void;
   agregarMovimiento: (mov: Omit<Movimiento, "id">) => void;
+  solicitarReserva: (s: { departamentoId: string; entrada: string; salida: string; huespedes: number; nombre: string; telefono: string; correo: string; total: number }) => string;
 }
 
 export type Estado = Datos & Acciones;
@@ -65,6 +66,18 @@ export const useDatos = create<Estado>()(
       crearTarea: (tarea) => set((s) => ({ tareas: [...s.tareas, { ...tarea, id: id("t") }] })),
       actualizarTarea: (tid, cambios) =>
         set((s) => ({ tareas: s.tareas.map((t) => (t.id === tid ? { ...t, ...cambios } : t)) })),
+      solicitarReserva: (sol) => {
+        const hid = id("h");
+        const rid = id("r");
+        set((s) => ({
+          huespedes: [...s.huespedes, { id: hid, nombre: sol.nombre, telefono: sol.telefono, correo: sol.correo, ciudadOrigen: "Sitio web" }],
+          reservas: [
+            ...s.reservas,
+            { id: rid, departamentoId: sol.departamentoId, huespedId: hid, entrada: sol.entrada, salida: sol.salida, huespedes: sol.huespedes, canal: "directo", total: sol.total, deposito: 1500, estado: "confirmada" },
+          ],
+        }));
+        return rid;
+      },
       agregarMovimiento: (mov) => set((s) => ({ movimientos: [...s.movimientos, { ...mov, id: id("m") }] })),
     }),
     {

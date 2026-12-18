@@ -7,19 +7,12 @@ import { es } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useDatos, useListo } from "@/lib/store";
 import { indices } from "@/lib/consultas";
+import { temporada } from "@/lib/calculos";
 import { canalNombre, dinero, fechaCorta, isoDia, noches } from "@/lib/formato";
 import type { Reserva } from "@/lib/tipos";
 import { Boton, CargandoPagina, Encabezado, Etiqueta, Panel, ZonaChip } from "@/components/ui";
 
 const DIAS = 21;
-
-/** Temporadas de Mazatlán usadas para la tarifa. */
-function temporada(iso: string): "festiva" | "alta" | null {
-  const md = iso.slice(5);
-  if (md >= "12-20" || md <= "01-06") return "festiva";
-  if (md >= "07-01" && md <= "08-20") return "alta";
-  return null;
-}
 
 export default function Calendario() {
   const listo = useListo();

@@ -136,3 +136,29 @@ export function liquidacion(datos: Datos, propietarioId: string, mes: string): L
     movimientos,
   };
 }
+
+/** Temporadas de Mazatlán usadas para la tarifa. */
+export function temporada(iso: string): "festiva" | "alta" | null {
+  const md = iso.slice(5);
+  if (md >= "12-20" || md <= "01-06") return "festiva";
+  if (md >= "07-01" && md <= "08-20") return "alta";
+  return null;
+}
+
+/** Precio total de una estancia según la temporada de cada noche. */
+export function precioEstancia(depa: Departamento, entrada: string, salida: string) {
+  let total = 0;
+  const d = new Date(`${entrada}T12:00:00`);
+  const fin = new Date(`${salida}T12:00:00`);
+  while (d < fin) {
+    const iso = d.toISOString().slice(0, 10);
+    const t = temporada(iso);
+    total += t === "festiva" ? depa.tarifas.festiva : t === "alta" ? depa.tarifas.alta : depa.tarifas.baja;
+    d.setDate(d.getDate() + 1);
+  }
+  return total;
+}
+
+export function disponible(reservas: Datos["reservas"], depaId: string, entrada: string, salida: string) {
+  return !reservas.some((r) => r.departamentoId === depaId && r.estado !== "cancelada" && r.entrada < salida && entrada < r.salida);
+}

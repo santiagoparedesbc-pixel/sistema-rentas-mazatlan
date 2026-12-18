@@ -15,7 +15,7 @@ const entradas = [
     icono: Smartphone,
   },
   { href: "/propietario", titulo: "Propietarios", detalle: "Estado de cuenta y cómo van sus departamentos.", icono: UserRound },
-  { titulo: "Web pública", detalle: "Catálogo por zona y reservas para huéspedes.", icono: Globe },
+  { href: "/web", titulo: "Web pública", detalle: "Catálogo por zona y reservas para huéspedes.", icono: Globe },
 ];
 
 export default function Inicio() {

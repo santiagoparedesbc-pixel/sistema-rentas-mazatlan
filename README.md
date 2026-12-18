@@ -17,6 +17,9 @@ Abre http://localhost:3000.
 - `/departamentos`: lista por zona y ficha de cada depa con su hoja de inventario.
 - `/inspecciones`: salidas revisadas y sus diferencias contra la entrada.
 - `/m`: la app de limpieza para el celular.
+- `/calendario`: reservas de todos los depas por zona y temporada.
+- `/propietarios` y `/propietario`: estados de cuenta y el portal de cada dueño.
+- `/web`: la página pública con catálogo por zona y reservas.
 
 ## Estructura
 

@@ -19,7 +19,7 @@ import type {
   Zona,
 } from "./tipos";
 
-export const VERSION_DATOS = 2;
+export const VERSION_DATOS = 3;
 
 // Generador pseudoaleatorio con semilla fija: la demo se ve igual cada vez.
 function crearAzar(semilla: number) {
@@ -409,7 +409,7 @@ export function generarSemilla(hoy = new Date()): Datos {
           costo: 500,
         });
       }
-      cursor = salida + az.entero(0, 3);
+      cursor = salida + az.entero(0, 6);
     }
 
     // Gastos fijos y mantenimientos ocasionales.

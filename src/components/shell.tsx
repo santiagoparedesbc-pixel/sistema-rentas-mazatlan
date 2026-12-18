@@ -11,7 +11,7 @@ const navegacion = [
   { href: "/departamentos", texto: "Departamentos", icono: Building2 },
   { href: "/inspecciones", texto: "Inspecciones", icono: ClipboardCheck },
   { href: "/tareas", texto: "Tareas", icono: Wrench },
-  { href: "/calendario", texto: "Calendario", icono: CalendarDays, pronto: true },
+  { href: "/calendario", texto: "Calendario", icono: CalendarDays },
   { href: "/propietarios", texto: "Propietarios", icono: UserRound },
   { href: "/finanzas", texto: "Finanzas", icono: Wallet, pronto: true },
 ];
